@@ -9,6 +9,8 @@ try:
     HAS_OPENAI = bool(os.getenv("OPENAI_API_KEY"))
 except ImportError:
     HAS_OPENAI = False
+    ChatOpenAI = None
+    PromptTemplate = None
 
 
 def investigator_agent_node(state: STRState) -> dict:
@@ -22,6 +24,9 @@ def investigator_agent_node(state: STRState) -> dict:
 
     # Check if we can use actual OpenAI
     if HAS_OPENAI:
+        from langchain_openai import ChatOpenAI
+        from langchain_core.prompts import PromptTemplate
+
         try:
             llm = ChatOpenAI(model="gpt-3.5-turbo", temperature=0)
             prompt = PromptTemplate.from_template(
@@ -41,7 +46,7 @@ def investigator_agent_node(state: STRState) -> dict:
                     "risk_score": risk_score,
                 }
             )
-            return {"investigation_summary": res.content}
+            return {"investigation_summary": str(res.content)}
         except Exception as e:
             print(f"LLM Error: {e}")
             pass  # Fall back to mock

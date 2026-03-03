@@ -63,7 +63,7 @@ def get_alert_dashboard(db: Session = Depends(get_db)):
 
     kpis = {
         "total_alerts": 1240 + len(alerts_db),
-        "high_risk": len([a for a in alerts_db if a.risk_score >= 75]) + 150,
+        "high_risk": len([a for a in alerts_list if int(a["risk_score"]) >= 75]) + 150,
         "pending_review": 342,
         "closed_today": 48,
     }
