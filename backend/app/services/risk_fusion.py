@@ -13,7 +13,8 @@ def risk_fusion_node(state: STRState) -> dict:
     # Ensure it's bounded
     final_score = max(0, min(100, final_score))
 
-    is_alert = final_score > 50
+    # Make alert generation more sensitive for demo purposes
+    is_alert = final_score > 50 or monitoring > 60 or behavior > 60 or network > 60
     alert_type = state["transaction_data"].get("scenario", "Suspicious Activity")
 
     return {
