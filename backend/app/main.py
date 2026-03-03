@@ -80,8 +80,8 @@ async def event_stream():
         except Exception as e:
             print(f"Error in stream: {e}")
 
-        # Wait 15-20 seconds before the next batch
-        await asyncio.sleep(random.randint(15, 20))
+        # Wait 5-8 seconds before the next batch
+        await asyncio.sleep(random.randint(5, 8))
 
 
 @app.get("/api/stream")
