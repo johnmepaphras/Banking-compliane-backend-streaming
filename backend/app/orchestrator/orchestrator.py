@@ -27,7 +27,7 @@ def prepare_alert_data_node(state: STRState) -> dict:
     investigator = random.choice(INVESTIGATORS)
 
     alert_data = {
-        "id": f"AML-2024-{random.randint(800, 999):03d}",
+        "id": f"AML-{datetime.now().year}-{random.randint(1000, 99999)}",
         "transaction_id": txn["txn_id"],
         "customer_name": txn["customer_name"],
         "customer_cif": txn["customer_cif"],
