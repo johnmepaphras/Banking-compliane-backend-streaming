@@ -2,7 +2,7 @@
 # run_demo.sh
 echo "Starting STR Demo App..."
 cd backend
-uvicorn main:app --reload --port 8000 &
+uvicorn app.main:app --reload --port 8000 &
 BACKEND_PID=$!
 cd ../frontend
 npm run dev -- --port 3000 &

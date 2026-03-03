@@ -1,8 +1,8 @@
 # backend/tests/test_models.py
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from backend.database import Base
-from backend.models import Customer, Transaction, Alert
+from app.database.db import Base
+from app.database.models import Customer, Transaction, Alert
 
 
 def test_create_customer_and_transaction():
@@ -16,7 +16,7 @@ def test_create_customer_and_transaction():
     session.commit()
 
     tx = Transaction(id="T1", customer_id="C1", amount=1500000, type="cash_deposit")
-    alert = Alert(id="A1", transaction_id="T1", rule_code="TM1.1", status="Pending")
+    alert = Alert(id="A1", transaction_id="T1", alert_type="TM1.1", risk_score=85, risk_level="High", status="Pending")
     session.add(tx)
     session.add(alert)
     session.commit()

@@ -1,0 +1,67 @@
+import asyncio
+import json
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+
+from app.database.db import Base, engine, SessionLocal, get_db
+from app.database.models import Alert
+from app.utils.mock_data import generate_mock_data, generate_scenario_transaction
+from app.orchestrator.orchestrator import create_str_graph
+from app.api import alerts
+
+app = FastAPI(title="STR Demo Application")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+Base.metadata.create_all(bind=engine)
+
+app.include_router(alerts.router)
+
+str_graph = create_str_graph()
+
+
+@app.on_event("startup")
+def startup_event():
+    db = SessionLocal()
+    if db.query(Alert).count() == 0:
+        generate_mock_data(db)
+    db.close()
+
+
+async def event_stream():
+    await asyncio.sleep(2)
+    while True:
+        try:
+            txn = generate_scenario_transaction()
+            final_state = await str_graph.ainvoke({"transaction_data": txn})
+            alert_data = final_state.get("alert_data")
+
+            if alert_data:
+                db = SessionLocal()
+                try:
+                    if not db.query(Alert).filter(Alert.id == alert_data["id"]).first():
+                        alert = Alert(**alert_data)
+                        db.add(alert)
+                        db.commit()
+                except Exception as db_err:
+                    print(f"DB Error: {db_err}")
+                finally:
+                    db.close()
+
+                yield f"data: {json.dumps(alert_data)}\n\n"
+        except Exception as e:
+            print(f"Error in stream: {e}")
+
+        await asyncio.sleep(10)
+
+
+@app.get("/api/stream")
+async def stream_alerts():
+    return StreamingResponse(event_stream(), media_type="text/event-stream")

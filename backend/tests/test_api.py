@@ -1,9 +1,9 @@
 from fastapi.testclient import TestClient
-from backend.main import app
-from backend.database import Base
+from app.main import app
+from app.database.db import Base
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from backend.main import get_db
+from app.main import get_db
 
 client = TestClient(app)
 
@@ -31,6 +31,8 @@ app.dependency_overrides[get_db] = override_get_db
 
 
 def test_get_alerts():
-    response = client.get("/api/alerts")
+    response = client.get("/api/v1/alerts/")
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    data = response.json()
+    assert "alerts" in data
+    assert "kpis" in data
