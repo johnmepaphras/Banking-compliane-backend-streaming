@@ -1,5 +1,6 @@
 import asyncio
 import json
+import random
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -67,7 +68,8 @@ async def event_stream():
         except Exception as e:
             print(f"Error in stream: {e}")
 
-        await asyncio.sleep(10)
+        # Stream data every 5-8 seconds as requested
+        await asyncio.sleep(random.randint(5, 8))
 
 
 @app.get("/api/stream")

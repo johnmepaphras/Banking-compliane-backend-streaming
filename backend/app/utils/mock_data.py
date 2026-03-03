@@ -41,30 +41,81 @@ AGENT_USE_CASES = [
     {"type": "Third-Party Funding", "agent": "Network", "min_risk": 55, "max_risk": 75},
 ]
 
-INDIAN_NAMES = [
-    "Sunita Kumari Iyer",
-    "Ramesh Exports Pvt. Ltd.",
-    "Mehta Agro Industries",
-    "Krishnamurthy & Co.",
-    "Rajiv Kumar Sharma",
-    "Vikram Nair",
-    "Padma Textiles Ltd.",
-    "Anjali Devi Enterprises",
-    "Suresh Babu & Sons",
-    "Deepa Narayanan",
+INDIAN_FIRST_NAMES = [
+    "Rahul",
+    "Priya",
+    "Amit",
+    "Sneha",
+    "Vikram",
+    "Anjali",
+    "Raj",
+    "Deepa",
+    "Sanjay",
+    "Kavita",
+    "Arjun",
+    "Meera",
+    "Karan",
+    "Pooja",
+    "Rohan",
 ]
+INDIAN_LAST_NAMES = [
+    "Sharma",
+    "Patel",
+    "Singh",
+    "Reddy",
+    "Nair",
+    "Iyer",
+    "Gupta",
+    "Joshi",
+    "Desai",
+    "Kumar",
+    "Menon",
+    "Bose",
+    "Chawla",
+    "Verma",
+    "Trivedi",
+]
+BUSINESS_SUFFIXES = [
+    "Private Limited",
+    "Enterprises",
+    "& Sons",
+    "Corp",
+    "Industries",
+    "Trading Co.",
+    "Logistics",
+    "Ventures",
+    "Holdings",
+    "Group",
+]
+
+
+def generate_dynamic_account():
+    # 30% chance to be a business, 70% chance to be an individual
+    is_business = random.random() < 0.3
+
+    if is_business:
+        name = f"{random.choice(INDIAN_LAST_NAMES)} {random.choice(BUSINESS_SUFFIXES)}"
+    else:
+        name = f"{random.choice(INDIAN_FIRST_NAMES)} {random.choice(INDIAN_LAST_NAMES)}"
+
+    # Generate a deterministic but random-looking CIF based on the name hash
+    # so the same mocked person gets the same CIF if they appear twice.
+    name_hash = abs(hash(name)) % 100000
+    cif = f"CIF-00-{name_hash:05d}"
+
+    return name, cif
 
 
 def generate_scenario_transaction():
     """Generates a raw transaction representing a specific fraud scenario to trigger LangGraph agents."""
     use_case = random.choice(AGENT_USE_CASES)
     amount = random.randint(100000, 5000000)
-    customer_idx = random.randint(0, len(INDIAN_NAMES) - 1)
+    customer_name, customer_cif = generate_dynamic_account()
 
     return {
         "txn_id": f"TXN-{uuid.uuid4().hex[:8].upper()}",
-        "customer_name": INDIAN_NAMES[customer_idx],
-        "customer_cif": f"CIF-00-{random.randint(10000, 99999):05d}",
+        "customer_name": customer_name,
+        "customer_cif": customer_cif,
         "amount": amount,
         "currency": "INR",
         "timestamp": datetime.now().isoformat(),
