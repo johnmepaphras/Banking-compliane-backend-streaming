@@ -55,7 +55,15 @@ async def event_stream():
                 finally:
                     db.close()
 
-                yield f"data: {json.dumps(alert_data)}\n\n"
+                # Transform for frontend before yielding
+                frontend_alert = alert_data.copy()
+                frontend_alert["alert_id"] = frontend_alert.pop("id")
+                frontend_alert["assigned_to"] = {
+                    "name": frontend_alert.pop("assigned_to_name"),
+                    "initials": frontend_alert.pop("assigned_to_initials"),
+                }
+
+                yield f"data: {json.dumps(frontend_alert)}\n\n"
         except Exception as e:
             print(f"Error in stream: {e}")
 
