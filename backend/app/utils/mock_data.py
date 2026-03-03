@@ -93,7 +93,7 @@ def generate_mock_data(session):
         last_updated = datetime.now() - timedelta(minutes=minutes_ago)
 
         a = Alert(
-            id=f"AML-2024-{random.randint(800, 999):03d}",
+            id=f"AML-2024-{random.randint(800, 999):03d}-{i}",
             transaction_id=txn["txn_id"],
             customer_name=txn["customer_name"],
             customer_cif=txn["customer_cif"],
